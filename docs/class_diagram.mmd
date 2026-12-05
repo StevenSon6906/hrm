@@ -1,0 +1,90 @@
+classDiagram
+    class HRMFacade {
+        +submit_leave(request)
+        +approve_leave(request_id, actor)
+        +generate_document(doc_type, employee)
+        +run_payroll(employee, period)
+        +build_report(report_type, filters)
+    }
+
+    class IRepository~T~ {
+        <<interface>>
+        +get_by_id(id) T
+        +list_all() List~T~
+        +add(entity) T
+        +update(entity) T
+        +delete(id) void
+    }
+
+    class LeaveState {
+        <<interface>>
+        +submit(ctx)
+        +approve(ctx)
+        +reject(ctx)
+    }
+    class NewState
+    class ManagerApprovedState
+    class ApprovedState
+    class RejectedState
+
+    class ApprovalHandler {
+        <<abstract>>
+        #next_handler: ApprovalHandler
+        +set_next(handler) ApprovalHandler
+        +handle(request, actor)
+    }
+    class DepartmentManagerHandler
+    class HRManagerHandler
+
+    class IObserver {
+        <<interface>>
+        +update(event, payload)
+    }
+    class NotificationSubject {
+        -observers: List~IObserver~
+        +attach(observer)
+        +notify(event, payload)
+    }
+
+    class DocumentFactory {
+        <<abstract>>
+        +create_document(employee, data)* Document
+    }
+    class ContractFactory
+    class OrderDocumentFactory
+
+    class PayrollStrategy {
+        <<interface>>
+        +calculate(employee, hours) Decimal
+    }
+    class FixedSalaryStrategy
+    class HourlySalaryStrategy
+
+    class ReportBuilder {
+        +set_period(start, end) ReportBuilder
+        +filter_department(dept_id) ReportBuilder
+        +build() ReportResult
+    }
+
+    HRMFacade --> IRepository
+    HRMFacade --> LeaveState
+    HRMFacade --> ApprovalHandler
+    HRMFacade --> DocumentFactory
+    HRMFacade --> PayrollStrategy
+    HRMFacade --> ReportBuilder
+
+    LeaveState <|.. NewState
+    LeaveState <|.. ManagerApprovedState
+    LeaveState <|.. ApprovedState
+    LeaveState <|.. RejectedState
+
+    ApprovalHandler <|-- DepartmentManagerHandler
+    ApprovalHandler <|-- HRManagerHandler
+    ApprovalHandler --> NotificationSubject
+    NotificationSubject o-- IObserver
+
+    DocumentFactory <|-- ContractFactory
+    DocumentFactory <|-- OrderDocumentFactory
+
+    PayrollStrategy <|.. FixedSalaryStrategy
+    PayrollStrategy <|.. HourlySalaryStrategy

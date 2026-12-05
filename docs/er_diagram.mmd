@@ -1,0 +1,106 @@
+erDiagram
+    ROLES ||--o{ USERS : assigns
+    USERS ||--o| EMPLOYEES : links
+    DEPARTMENTS ||--o{ EMPLOYEES : contains
+    POSITIONS ||--o{ EMPLOYEES : holds
+    EMPLOYEES ||--o{ ATTENDANCE : logs
+    EMPLOYEES ||--o{ LEAVE_REQUESTS : submits
+    DEPARTMENTS ||--o{ VACANCIES : opens
+    POSITIONS ||--o{ VACANCIES : defines
+    VACANCIES ||--o{ CANDIDATES : receives
+    EMPLOYEES ||--o{ DOCUMENTS : owns
+    EMPLOYEES ||--o{ PAYROLL : receives
+
+    ROLES {
+        int id PK
+        string name UK
+        string description
+    }
+    USERS {
+        int id PK
+        string email UK
+        string hashed_password
+        bool is_active
+        int role_id FK
+    }
+    DEPARTMENTS {
+        int id PK
+        string name UK
+        string description
+        int manager_id
+    }
+    POSITIONS {
+        int id PK
+        string title UK
+        decimal base_salary
+        decimal hourly_rate
+        string salary_type
+    }
+    EMPLOYEES {
+        int id PK
+        int user_id FK
+        string first_name
+        string last_name
+        string phone
+        date hire_date
+        int department_id FK
+        int position_id FK
+        int vacation_days_balance
+    }
+    ATTENDANCE {
+        int id PK
+        int employee_id FK
+        date work_date
+        datetime check_in
+        datetime check_out
+        decimal scheduled_hours
+    }
+    LEAVE_REQUESTS {
+        int id PK
+        int employee_id FK
+        string leave_type
+        date start_date
+        date end_date
+        text reason
+        string status
+        string current_approver_role
+        datetime created_at
+    }
+    VACANCIES {
+        int id PK
+        string title
+        int department_id FK
+        int position_id FK
+        text description
+        bool is_open
+        datetime created_at
+    }
+    CANDIDATES {
+        int id PK
+        int vacancy_id FK
+        string full_name
+        string email
+        string phone
+        string stage
+        text notes
+        datetime applied_at
+    }
+    DOCUMENTS {
+        int id PK
+        int employee_id FK
+        string doc_type
+        string title
+        text content
+        datetime created_at
+    }
+    PAYROLL {
+        int id PK
+        int employee_id FK
+        int period_year
+        int period_month
+        decimal worked_hours
+        decimal base_amount
+        decimal bonus
+        decimal total_amount
+        datetime generated_at
+    }
