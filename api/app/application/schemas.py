@@ -1,6 +1,14 @@
+from datetime import date, datetime
 from decimal import Decimal
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
-from app.domain.enums import RoleName, SalaryType
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from app.domain.enums import (
+    CandidateStage,
+    DocumentType,
+    LeaveStatus,
+    LeaveType,
+    RoleName,
+    SalaryType,
+)
 
 
 class RegisterRequest(BaseModel):
@@ -82,4 +90,39 @@ class PositionResponse(BaseModel):
     hourly_rate: Decimal
     salary_type: SalaryType
 
+    model_config = ConfigDict(from_attributes=True)
+
+
+class EmployeeCreate(BaseModel):
+    user_id: int
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
+    phone: str | None = Field(default=None, max_length=30)
+    hire_date: date = Field(default_factory=date.today)
+    department_id: int
+    position_id: int
+    vacation_days_balance: int = Field(default=24, ge=0)
+
+
+class EmployeeUpdate(BaseModel):
+    first_name: str | None = Field(default=None, min_length=1, max_length=100)
+    last_name: str | None = Field(default=None, min_length=1, max_length=100)
+    phone: str | None = Field(default=None, max_length=30)
+    department_id: int | None = None
+    position_id: int | None = None
+    vacation_days_balance: int | None = Field(default=None, ge=0)
+
+
+class EmployeeResponse(BaseModel):
+    id: int
+    user_id: int
+    first_name: str
+    last_name: str
+    phone: str | None
+    hire_date: date
+    department_id: int
+    position_id: int
+    vacation_days_balance: int
+    department: DepartmentResponse | None = None
+    position: PositionResponse | None = None
     model_config = ConfigDict(from_attributes=True)
