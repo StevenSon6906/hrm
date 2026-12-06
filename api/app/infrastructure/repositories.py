@@ -5,7 +5,7 @@ from sqlalchemy import select, and_, extract
 from sqlalchemy.orm import Session
 from app.domain.enums import RoleName
 from app.domain.repositories import IRepository
-from app.infrastructure.models import Department, Employee, Position, Role, User, Attendance
+from app.infrastructure.models import Department, Employee, Position, Role, User, Attendance, Vacancy, Candidate
 
 T = TypeVar("T")
 
@@ -108,3 +108,25 @@ class AttendanceRepository(SqlAlchemyRepository[Attendance]):
                 )
             )
         ).all()
+
+
+class VacancyRepository(SqlAlchemyRepository[Vacancy]):
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, Vacancy)
+
+    def list_open(self) -> Sequence[Vacancy]:
+        return self.db.scalars(select(Vacancy).where(Vacancy.is_open.is_(True))).all()
+
+
+class CandidateRepository(SqlAlchemyRepository[Candidate]):
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, Candidate)
+
+    def list_by_vacancy(self, vacancy_id: int) -> Sequence[Candidate]:
+        return self.db.scalars(
+            select(Candidate)
+            .where(Candidate.vacancy_id == vacancy_id)
+            .order_by(Candidate.applied_at.desc())
+        ).all()
+
+

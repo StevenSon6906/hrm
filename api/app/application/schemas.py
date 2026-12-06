@@ -143,3 +143,51 @@ class AttendanceResponse(BaseModel):
     scheduled_hours: Decimal
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class VacancyCreate(BaseModel):
+    title: str = Field(min_length=2, max_length=150)
+    department_id: int
+    position_id: int
+    description: str = Field(min_length=5)
+    is_open: bool = True
+
+
+class VacancyUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=2, max_length=150)
+    description: str | None = Field(default=None, min_length=5)
+    is_open: bool | None = None
+
+
+class VacancyResponse(BaseModel):
+    id: int
+    title: str
+    department_id: int
+    position_id: int
+    description: str
+    is_open: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CandidateCreate(BaseModel):
+    vacancy_id: int
+    full_name: str = Field(min_length=2, max_length=150)
+    email: EmailStr
+    phone: str | None = Field(default=None, max_length=30)
+    notes: str | None = None
+
+
+class CandidateResponse(BaseModel):
+    id: int
+    vacancy_id: int
+    full_name: str
+    email: EmailStr
+    phone: str | None
+    stage: CandidateStage
+    notes: str | None
+    applied_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
