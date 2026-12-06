@@ -126,3 +126,20 @@ class EmployeeResponse(BaseModel):
     department: DepartmentResponse | None = None
     position: PositionResponse | None = None
     model_config = ConfigDict(from_attributes=True)
+
+
+class AttendanceScheduleCreate(BaseModel):
+    employee_id: int
+    work_date: date
+    scheduled_hours: Decimal = Field(default=Decimal("8.00"), gt=0, le=24)
+
+
+class AttendanceResponse(BaseModel):
+    id: int
+    employee_id: int
+    work_date: date
+    check_in: datetime
+    check_out: datetime | None
+    scheduled_hours: Decimal
+
+    model_config = ConfigDict(from_attributes=True)

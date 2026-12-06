@@ -1,10 +1,11 @@
 from collections.abc import Sequence
 from typing import Generic, TypeVar
-from sqlalchemy import select
+from datetime import date
+from sqlalchemy import select, and_, extract
 from sqlalchemy.orm import Session
 from app.domain.enums import RoleName
 from app.domain.repositories import IRepository
-from app.infrastructure.models import Department, Employee, Position, Role, User
+from app.infrastructure.models import Department, Employee, Position, Role, User, Attendance
 
 T = TypeVar("T")
 
@@ -77,3 +78,33 @@ class EmployeeRepository(SqlAlchemyRepository[Employee]):
 
     def list_by_department(self, department_id: int) -> Sequence[Employee]:
         return self.db.scalars(select(Employee).where(Employee.department_id == department_id)).all()
+
+
+class AttendanceRepository(SqlAlchemyRepository[Attendance]):
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, Attendance)
+
+    def get_by_employee_and_date(self, employee_id: int, work_date: date) -> Attendance | None:
+        return self.db.scalar(
+            select(Attendance).where(
+                and_(Attendance.employee_id == employee_id, Attendance.work_date == work_date)
+            )
+        )
+
+    def list_by_employee(self, employee_id: int) -> Sequence[Attendance]:
+        return self.db.scalars(
+            select(Attendance)
+            .where(Attendance.employee_id == employee_id)
+            .order_by(Attendance.work_date.desc())
+        ).all()
+
+    def list_by_employee_and_month(self, employee_id: int, year: int, month: int) -> Sequence[Attendance]:
+        return self.db.scalars(
+            select(Attendance).where(
+                and_(
+                    Attendance.employee_id == employee_id,
+                    extract("year", Attendance.work_date) == year,
+                    extract("month", Attendance.work_date) == month,
+                )
+            )
+        ).all()
