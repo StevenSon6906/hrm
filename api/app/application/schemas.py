@@ -261,3 +261,40 @@ class PayrollResponse(BaseModel):
     generated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class HeadcountReportItem(BaseModel):
+    department_id: int
+    department_name: str
+    employee_count: int
+
+
+class HeadcountReportResponse(BaseModel):
+    total_employees: int
+    items: list[HeadcountReportItem]
+
+
+class PayrollReportItem(BaseModel):
+    department_id: int
+    department_name: str
+    employees_paid: int
+    total_payroll_cost: Decimal
+
+
+class PayrollReportResponse(BaseModel):
+    period_year: int | None
+    period_month: int | None
+    grand_total: Decimal
+    items: list[PayrollReportItem]
+
+
+class LeaveReportItem(BaseModel):
+    leave_type: LeaveType
+    requests_count: int
+    total_days: int
+
+
+class LeaveReportResponse(BaseModel):
+    department_id: int | None
+    total_requests: int
+    items: list[LeaveReportItem]
