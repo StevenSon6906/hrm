@@ -5,7 +5,7 @@ from sqlalchemy import select, and_, extract
 from sqlalchemy.orm import Session
 from app.domain.enums import RoleName
 from app.domain.repositories import IRepository
-from app.infrastructure.models import Department, Employee, Position, Role, User, Attendance, Vacancy, Candidate
+from app.infrastructure.models import Department, Employee, Position, Role, User, Attendance, Vacancy, Candidate, LeaveRequest, LeaveStatus
 
 T = TypeVar("T")
 
@@ -129,4 +129,35 @@ class CandidateRepository(SqlAlchemyRepository[Candidate]):
             .order_by(Candidate.applied_at.desc())
         ).all()
 
+
+class LeaveRequestRepository(SqlAlchemyRepository[LeaveRequest]):
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, LeaveRequest)
+
+    def list_by_employee(self, employee_id: int) -> Sequence[LeaveRequest]:
+        return self.db.scalars(
+            select(LeaveRequest)
+            .where(LeaveRequest.employee_id == employee_id)
+            .order_by(LeaveRequest.created_at.desc())
+        ).all()
+
+    def list_pending(self) -> Sequence[LeaveRequest]:
+        return self.db.scalars(
+            select(LeaveRequest)
+            .where(LeaveRequest.status.in_([LeaveStatus.NEW, LeaveStatus.MANAGER_APPROVED]))
+            .order_by(LeaveRequest.created_at.asc())
+        ).all()
+
+    def has_overlapping_leave(self, employee_id: int, start_date: date, end_date: date) -> bool:
+        existing = self.db.scalar(
+            select(LeaveRequest).where(
+                and_(
+                    LeaveRequest.employee_id == employee_id,
+                    LeaveRequest.status != LeaveStatus.REJECTED,
+                    LeaveRequest.start_date <= end_date,
+                    LeaveRequest.end_date >= start_date,
+                )
+            )
+        )
+        return existing is not None
 

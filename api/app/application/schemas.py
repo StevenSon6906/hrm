@@ -191,3 +191,31 @@ class CandidateResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class LeaveRequestCreate(BaseModel):
+    leave_type: LeaveType
+    start_date: date
+    end_date: date
+    reason: str = Field(min_length=3)
+
+    @model_validator(mode="after")
+    def validate_dates(self) -> "LeaveRequestCreate":
+        if self.end_date < self.start_date:
+            raise ValueError("end_date cannot be earlier than start_date")
+        return self
+
+
+class LeaveRequestResponse(BaseModel):
+    id: int
+    employee_id: int
+    leave_type: LeaveType
+    start_date: date
+    end_date: date
+    reason: str
+    status: LeaveStatus
+    current_approver_role: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
