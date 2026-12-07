@@ -219,3 +219,7 @@ class LeaveRequestResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class NotificationResponse(BaseModel):
+    event: str
+    message: str
+    timestamp: datetime
