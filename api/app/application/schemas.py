@@ -241,3 +241,23 @@ class DocumentResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class PayrollRunRequest(BaseModel):
+    employee_id: int
+    period_year: int = Field(ge=2000, le=2100)
+    period_month: int = Field(ge=1, le=12)
+    bonus: Decimal = Field(default=Decimal("0.00"), ge=0)
+
+
+class PayrollResponse(BaseModel):
+    id: int
+    employee_id: int
+    period_year: int
+    period_month: int
+    worked_hours: Decimal
+    base_amount: Decimal
+    bonus: Decimal
+    total_amount: Decimal
+    generated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

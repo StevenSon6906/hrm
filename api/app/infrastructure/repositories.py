@@ -16,7 +16,8 @@ Vacancy,
 Candidate, 
 LeaveRequest, 
 LeaveStatus, 
-Document)
+Document,
+Payroll)
 
 T = TypeVar("T")
 
@@ -184,3 +185,25 @@ class DocumentRepository(SqlAlchemyRepository[Document]):
             .order_by(Document.created_at.desc())
         ).all()
 
+
+class PayrollRepository(SqlAlchemyRepository[Payroll]):
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, Payroll)
+
+    def get_by_employee_and_period(self, employee_id: int, year: int, month: int) -> Payroll | None:
+        return self.db.scalar(
+            select(Payroll).where(
+                and_(
+                    Payroll.employee_id == employee_id,
+                    Payroll.period_year == year,
+                    Payroll.period_month == month,
+                )
+            )
+        )
+
+    def list_by_employee(self, employee_id: int) -> Sequence[Payroll]:
+        return self.db.scalars(
+            select(Payroll)
+            .where(Payroll.employee_id == employee_id)
+            .order_by(Payroll.period_year.desc(), Payroll.period_month.desc())
+        ).all()
