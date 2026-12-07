@@ -223,3 +223,21 @@ class NotificationResponse(BaseModel):
     event: str
     message: str
     timestamp: datetime
+
+
+class DocumentGenerateRequest(BaseModel):
+    employee_id: int
+    doc_type: DocumentType
+    extra_details: str | None = None
+
+
+class DocumentResponse(BaseModel):
+    id: int
+    employee_id: int
+    doc_type: DocumentType
+    title: str
+    content: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+

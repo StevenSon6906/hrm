@@ -5,7 +5,18 @@ from sqlalchemy import select, and_, extract
 from sqlalchemy.orm import Session
 from app.domain.enums import RoleName
 from app.domain.repositories import IRepository
-from app.infrastructure.models import Department, Employee, Position, Role, User, Attendance, Vacancy, Candidate, LeaveRequest, LeaveStatus
+from app.infrastructure.models import (
+Department, 
+Employee, 
+Position, 
+Role, 
+User, 
+Attendance, 
+Vacancy, 
+Candidate, 
+LeaveRequest, 
+LeaveStatus, 
+Document)
 
 T = TypeVar("T")
 
@@ -160,4 +171,16 @@ class LeaveRequestRepository(SqlAlchemyRepository[LeaveRequest]):
             )
         )
         return existing is not None
+
+
+class DocumentRepository(SqlAlchemyRepository[Document]):
+    def __init__(self, db: Session) -> None:
+        super().__init__(db, Document)
+
+    def list_by_employee(self, employee_id: int) -> Sequence[Document]:
+        return self.db.scalars(
+            select(Document)
+            .where(Document.employee_id == employee_id)
+            .order_by(Document.created_at.desc())
+        ).all()
 
