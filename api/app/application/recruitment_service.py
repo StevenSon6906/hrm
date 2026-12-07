@@ -62,3 +62,39 @@ class RecruitmentService:
             {"message": f"Candidate {candidate.full_name} applied for {vacancy.title}"},
         )
         return candidate
+
+    def advance_candidate(self, candidate_id: int) -> Candidate:
+        candidate = self.candidates.get_by_id(candidate_id)
+        if not candidate:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Candidate not found")
+
+        state = get_candidate_state(candidate.stage)
+        try:
+            state.advance(candidate)
+        except DomainStateError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+        updated = self.candidates.update(candidate)
+        notification_subject.notify(
+            "CANDIDATE_STAGE_CHANGED",
+            {"message": f"Candidate {updated.full_name} moved to stage {updated.stage.value}"},
+        )
+        return updated
+
+    def reject_candidate(self, candidate_id: int) -> Candidate:
+        candidate = self.candidates.get_by_id(candidate_id)
+        if not candidate:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Candidate not found")
+
+        state = get_candidate_state(candidate.stage)
+        try:
+            state.reject(candidate)
+        except DomainStateError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+        updated = self.candidates.update(candidate)
+        notification_subject.notify(
+            "CANDIDATE_REJECTED",
+            {"message": f"Candidate {updated.full_name} was rejected"},
+        )
+        return updated
