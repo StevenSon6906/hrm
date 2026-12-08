@@ -3,8 +3,6 @@ services:
     image: mysql:8.0
     container_name: hrm_mysql
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-hrm_db}
       MYSQL_USER: ${MYSQL_USER:-hrm_user}
@@ -18,7 +16,34 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_pass}"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 15
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/api.Dockerfile
+    container_name: hrm_api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER:-hrm_user}:${MYSQL_PASSWORD:-hrm_pass}@db:3306/${MYSQL_DATABASE:-hrm_db}
+      SECRET_KEY: ${SECRET_KEY:-change_this_secret_key_for_hrm_jwt}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-480}
+    ports:
+      - "8000:8000"
+
+  ui:
+    build:
+      context: ..
+      dockerfile: deploy/ui.Dockerfile
+    container_name: hrm_ui
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
 
 volumes:
   mysql_data:

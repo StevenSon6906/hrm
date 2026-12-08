@@ -18,10 +18,11 @@ from app.infrastructure.security import require_roles
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
 admin_guard = Depends(require_roles(RoleName.ADMIN))
+directory_read_guard = Depends(require_roles(RoleName.ADMIN, RoleName.HR))
 
 
 @router.get("/departments", response_model=list[DepartmentResponse])
-def get_departments(db: Session = Depends(get_db), _: User = admin_guard):
+def get_departments(db: Session = Depends(get_db), _: User = directory_read_guard):
     return AdminService(db).list_departments()
 
 
@@ -41,7 +42,7 @@ def delete_department(dept_id: int, db: Session = Depends(get_db), _: User = adm
 
 
 @router.get("/positions", response_model=list[PositionResponse])
-def get_positions(db: Session = Depends(get_db), _: User = admin_guard):
+def get_positions(db: Session = Depends(get_db), _: User = directory_read_guard):
     return AdminService(db).list_positions()
 
 
