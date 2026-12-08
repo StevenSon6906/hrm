@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import api, { extractErrorMessage } from "../../api/client";
 import Layout from "../../components/layout";
+import { formatDateOnly, formatDateTime } from "../../utils/formatters";
 
 export default function CabinetDashboardPage() {
   const [profile, setProfile] = useState(null);
@@ -10,14 +11,17 @@ export default function CabinetDashboardPage() {
 
   const loadData = async () => {
     try {
-      const [profileRes, attRes] = await Promise.all([
-        api.get("/api/employees/me"),
-        api.get("/api/attendance/me"),
-      ]);
+      const profileRes = await api.get("/api/employees/me");
       setProfile(profileRes.data);
+      const attRes = await api.get("/api/attendance/me");
       setAttendance(attRes.data);
     } catch (err) {
-      setError(extractErrorMessage(err));
+      if (err?.response?.status === 404) {
+        setProfile(null);
+        setError("Employee profile is not linked to this user account yet.");
+      } else {
+        setError(extractErrorMessage(err));
+      }
     }
   };
 
@@ -108,10 +112,10 @@ export default function CabinetDashboardPage() {
             ) : (
               attendance.map((item) => (
                 <tr key={item.id}>
-                  <td>{item.work_date}</td>
+                  <td>{formatDateOnly(item.work_date)}</td>
                   <td>{item.scheduled_hours} h</td>
-                  <td>{new Date(item.check_in).toLocaleString()}</td>
-                  <td>{item.check_out ? new Date(item.check_out).toLocaleString() : "Active shift"}</td>
+                  <td>{formatDateTime(item.check_in)}</td>
+                  <td>{item.check_out ? formatDateTime(item.check_out) : "Active shift"}</td>
                 </tr>
               ))
             )}
