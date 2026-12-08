@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.application.auth_service import AuthService
 from app.infrastructure.database import Base, SessionLocal, engine
+from app.infrastructure.seed import seed_demo_data
 from app.routers import (
     admin,
     attendance,
@@ -22,6 +23,7 @@ async def lifespan(_: FastAPI):
     db = SessionLocal()
     try:
         AuthService(db).ensure_default_roles()
+        seed_demo_data(db)
     finally:
         db.close()
     yield
