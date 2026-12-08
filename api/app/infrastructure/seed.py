@@ -23,7 +23,7 @@ from app.infrastructure.models import (
     User,
     Vacancy,
 )
-from app.infrastructure.security import hash_password
+from app.infrastructure.security import get_password_hash
 
 
 def seed_demo_data(db: Session) -> None:
@@ -64,22 +64,22 @@ def seed_demo_data(db: Session) -> None:
 
     admin_user = User(
         email="admin.demo@example.com",
-        hashed_password=hash_password("Admin123!"),
+        hashed_password=get_password_hash("Admin123!"),
         role_id=roles[RoleName.ADMIN].id,
     )
     hr_user = User(
         email="hr.demo@example.com",
-        hashed_password=hash_password("HrDemo123!"),
+        hashed_password=get_password_hash("HrDemo123!"),
         role_id=roles[RoleName.HR].id,
     )
     emp_user = User(
         email="employee.demo@example.com",
-        hashed_password=hash_password("EmpDemo123!"),
+        hashed_password=get_password_hash("EmpDemo123!"),
         role_id=roles[RoleName.EMPLOYEE].id,
     )
     hourly_user = User(
         email="support.demo@example.com",
-        hashed_password=hash_password("EmpDemo123!"),
+        hashed_password=get_password_hash("EmpDemo123!"),
         role_id=roles[RoleName.EMPLOYEE].id,
     )
     db.add_all([admin_user, hr_user, emp_user, hourly_user])
