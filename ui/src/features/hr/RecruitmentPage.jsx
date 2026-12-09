@@ -4,7 +4,7 @@ import Layout from "../../components/layout";
 
 export default function RecruitmentPage() {
   const [vacancies, setVacancies] = useState([]);
-  const [selectedVacancyId, setSelectedVacancyId] = useState(null);
+  const [selectedVacancyId, setSelectedVacancyId] = useState("");
   const [candidates, setCandidates] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [positions, setPositions] = useState([]);
@@ -25,6 +25,22 @@ export default function RecruitmentPage() {
     notes: "",
   });
 
+  const selectVacancy = async (vacancyId) => {
+    if (!vacancyId) {
+      setSelectedVacancyId("");
+      setCandidates([]);
+      return;
+    }
+    const numericId = Number(vacancyId);
+    setSelectedVacancyId(numericId);
+    try {
+      const { data } = await api.get(`/api/recruitment/vacancies/${numericId}/candidates`);
+      setCandidates(data);
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    }
+  };
+
   const loadVacancies = async () => {
     try {
       const [vacRes, deptRes, posRes] = await Promise.all([
@@ -36,18 +52,9 @@ export default function RecruitmentPage() {
       setDepartments(deptRes.data);
       setPositions(posRes.data);
       if (vacRes.data.length > 0 && !selectedVacancyId) {
-        selectVacancy(vacRes.data[0].id);
+        const defaultVacancy = vacRes.data.find((v) => v.is_open) || vacRes.data[0];
+        selectVacancy(defaultVacancy.id);
       }
-    } catch (err) {
-      setError(extractErrorMessage(err));
-    }
-  };
-
-  const selectVacancy = async (vacancyId) => {
-    setSelectedVacancyId(vacancyId);
-    try {
-      const { data } = await api.get(`/api/recruitment/vacancies/${vacancyId}/candidates`);
-      setCandidates(data);
     } catch (err) {
       setError(extractErrorMessage(err));
     }
@@ -62,7 +69,7 @@ export default function RecruitmentPage() {
     setError("");
     setMessage("");
     try {
-      await api.post("/api/recruitment/vacancies", {
+      const { data } = await api.post("/api/recruitment/vacancies", {
         ...vacancyForm,
         department_id: Number(vacancyForm.department_id),
         position_id: Number(vacancyForm.position_id),
@@ -70,7 +77,8 @@ export default function RecruitmentPage() {
       });
       setMessage("Vacancy published.");
       setVacancyForm({ title: "", department_id: "", position_id: "", description: "" });
-      loadVacancies();
+      await loadVacancies();
+      selectVacancy(data.id);
     } catch (err) {
       setError(extractErrorMessage(err));
     }
@@ -84,7 +92,7 @@ export default function RecruitmentPage() {
     try {
       await api.post("/api/recruitment/candidates", {
         ...candidateForm,
-        vacancy_id: selectedVacancyId,
+        vacancy_id: Number(selectedVacancyId),
       });
       setMessage("Candidate added to pipeline.");
       setCandidateForm({ full_name: "", email: "", phone: "", notes: "" });
@@ -169,8 +177,23 @@ export default function RecruitmentPage() {
         </div>
 
         <div className="card">
-          <h3>Add Candidate to Selected Vacancy</h3>
+          <h3>Add Candidate</h3>
           <form onSubmit={handleAddCandidate}>
+            <div className="form-group">
+              <label>Target Vacancy</label>
+              <select
+                value={selectedVacancyId}
+                onChange={(e) => selectVacancy(e.target.value)}
+                required
+              >
+                <option value="">Select vacancy</option>
+                {vacancies.map((v) => (
+                  <option key={v.id} value={v.id} disabled={!v.is_open}>
+                    {v.title} {!v.is_open ? "(Closed)" : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="form-grid">
               <div className="form-group">
                 <label>Full Name</label>
@@ -227,7 +250,7 @@ export default function RecruitmentPage() {
               <tr
                 key={v.id}
                 style={{
-                  background: v.id === selectedVacancyId ? "#eff6ff" : "transparent",
+                  background: v.id === Number(selectedVacancyId) ? "#eff6ff" : "transparent",
                 }}
               >
                 <td style={{ fontWeight: 600 }}>{v.title}</td>
