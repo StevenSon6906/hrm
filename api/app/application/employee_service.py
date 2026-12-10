@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 from fastapi import HTTPException, status
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from app.application.schemas import EmployeeCreate, EmployeeUpdate
 from app.infrastructure.models import Employee
@@ -61,4 +62,11 @@ class EmployeeService:
 
     def delete_employee(self, employee_id: int) -> None:
         emp = self.get_employee(employee_id)
-        self.employees.delete(emp)
+        try:
+            self.employees.delete(emp)
+        except IntegrityError:
+            self.employees.db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Cannot delete employee due to related database records",
+            )

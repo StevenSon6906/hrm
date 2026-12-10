@@ -77,10 +77,19 @@ class Employee(Base):
     user: Mapped["User"] = relationship("User", back_populates="employee")
     department: Mapped["Department"] = relationship("Department", back_populates="employees")
     position: Mapped["Position"] = relationship("Position", back_populates="employees")
-    attendance_records: Mapped[list["Attendance"]] = relationship("Attendance", back_populates="employee")
-    leave_requests: Mapped[list["LeaveRequest"]] = relationship("LeaveRequest", back_populates="employee")
-    documents: Mapped[list["Document"]] = relationship("Document", back_populates="employee")
-    payrolls: Mapped[list["Payroll"]] = relationship("Payroll", back_populates="employee")
+    attendance_records: Mapped[list["Attendance"]] = relationship(
+        "Attendance", back_populates="employee", cascade="all, delete-orphan"
+    )
+    leave_requests: Mapped[list["LeaveRequest"]] = relationship(
+        "LeaveRequest", back_populates="employee", cascade="all, delete-orphan"
+    )
+    documents: Mapped[list["Document"]] = relationship(
+        "Document", back_populates="employee", cascade="all, delete-orphan"
+    )
+    payrolls: Mapped[list["Payroll"]] = relationship(
+        "Payroll", back_populates="employee", cascade="all, delete-orphan"
+    )
+
 
 
 class Attendance(Base):
